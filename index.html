@@ -1,92 +1,175 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#0b0c0f">
-    <meta name="description" content="A phone-friendly remote for your LG webOS TV.">
-    <link rel="manifest" href="./manifest.webmanifest">
-    <link rel="icon" href="./icon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="./styles.css">
-    <title>LG Remote</title>
-  </head>
-  <body>
-    <div class="app-shell">
-      <header class="topbar">
-        <div>
-          <h1>LG Remote</h1>
-          <p id="tv-name">Your LG webOS TV</p>
-        </div>
-        <button id="power-button" class="power-button" type="button" aria-label="Turn off TV" disabled>
-          <span aria-hidden="true">⏻</span>
-        </button>
-      </header>
+<head>
+<meta charset="utf-8">
+<title>LG Remote</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0c0f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#0b0c0f;--bg2:#12141a;--s:#171a21;--r:#1f232c;--line:rgba(255,255,255,.07);--t:#f2f4f8;--t2:#8a90a0;--a:#c4164f;--a2:#e6396b;--ok:#3ddc97;--warn:#ffb84d;--bad:#ff4d5e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;background:linear-gradient(#12141a,#0b0c0f) fixed;color:var(--t);font:500 15px system-ui,-apple-system,Roboto,sans-serif}
+main{max-width:430px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;min-height:100dvh}
+header{display:flex;align-items:center;gap:10px}header h1{flex:1;margin:0;font-size:22px}
+button{font:inherit;color:var(--t);background:var(--s);border:1px solid var(--line);border-radius:999px;touch-action:manipulation;transition:transform .08s,background .08s}
+button:active,button.on{background:var(--r);transform:scale(.96)}
+.pill{align-self:center;display:flex;align-items:center;gap:8px;padding:8px 16px;background:var(--s);border:1px solid var(--line);border-radius:999px;font-size:13px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--bad)}
+[data-status=connected] .dot{background:var(--ok);animation:p 1.8s infinite}[data-status=connecting] .dot,[data-status=pairing] .dot{background:var(--warn);animation:p 1.8s infinite}
+@keyframes p{50%{opacity:.3}}
+#info,#msg{text-align:center;color:var(--t2);font-size:12.5px;min-height:1em;margin:0}#msg{color:var(--warn);line-height:1.4}
+.gear{height:40px;padding:0 16px}
+#power{width:46px;height:46px;font-size:20px;color:var(--bad);position:relative;--p:0;background:conic-gradient(var(--bad) calc(var(--p)*1turn),var(--line) 0)}
+#power::before{content:"";position:absolute;inset:2.5px;border-radius:50%;background:var(--s)}#power span{position:relative}
+#power.holding{--p:1;transition:--p .45s linear}
+@property --p{syntax:"<number>";inherits:false;initial-value:0}
+.controls{display:flex;flex-direction:column;gap:14px;transition:opacity .2s}
+body:not([data-status=connected]) .controls{opacity:.35;pointer-events:none}
+.dpad{position:relative;width:min(76vw,300px);aspect-ratio:1;margin:4px auto;border-radius:50%;background:var(--s);border:1px solid var(--line)}
+.dpad button{position:absolute;background:none;border:0;border-radius:50%;color:var(--t2);font-size:20px}
+.dpad button:active{background:rgba(196,22,79,.35);color:var(--t);transform:none}
+.up{top:3%;left:30%;width:40%;height:28%;border-radius:50% 50% 12% 12%!important}.dn{bottom:3%;left:30%;width:40%;height:28%;border-radius:12% 12% 50% 50%!important}
+.lf{left:3%;top:30%;width:28%;height:40%;border-radius:50% 12% 12% 50%!important}.rt{right:3%;top:30%;width:28%;height:40%;border-radius:12% 50% 50% 12%!important}
+.dpad .ok{left:33%;top:33%;width:34%;height:34%;background:linear-gradient(var(--a2),var(--a));color:#fff;font-weight:700;font-size:20px}
+.dpad .ok:active{background:var(--a2);transform:scale(.95)}
+.row{display:flex;gap:12px}.row button{flex:1;height:50px}.apps button{height:44px;font-size:13px}
+.bottom{display:flex;gap:14px;height:170px}.rock{width:84px;display:flex;flex-direction:column;background:var(--s);border:1px solid var(--line);border-radius:42px;overflow:hidden}
+.rock button{flex:1;border:0;border-radius:0;font-size:28px;background:none}.rock button:active{background:var(--r);transform:none}
+.col{flex:1;display:flex;flex-direction:column;gap:12px}.col button{flex:1;border-radius:42px}
+.connect{display:none;flex-direction:column;gap:10px}body:not([data-status=connected]):not([data-status=connecting]):not([data-status=pairing]) .connect{display:flex}
+.connect .primary{height:52px;background:linear-gradient(var(--a2),var(--a));border:0;font-weight:600}
+small{color:var(--t2);text-align:center;line-height:1.4}
+dialog{background:var(--bg2);color:var(--t);border:1px solid var(--line);border-radius:24px;max-width:380px;width:calc(100vw - 32px);padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.6)}dialog h2{margin:0 0 12px;font-size:18px}dialog ol{padding-left:20px;line-height:1.5;color:var(--t2);font-size:13.5px}
+dialog input{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--s);color:var(--t);font:inherit;user-select:text;-webkit-user-select:text}
+dialog a{color:var(--a2)}dialog .row{margin-top:14px}
+</style>
+</head>
+<body data-status="disconnected">
+<main>
+  <header>
+    <h1>LG Remote</h1>
+    <button class="gear" id="gear">Settings</button>
+    <button id="power" aria-label="Hold to turn the TV off"><span>⏻</span></button>
+  </header>
+  <div class="pill" id="pill"><i class="dot"></i><span id="pillText">Disconnected</span></div>
+  <p id="info"></p>
 
-      <section class="connection-card" aria-label="TV connection">
-        <div class="connection-line">
-          <span id="status-dot" class="status-dot"></span>
-          <span id="connection-status" role="status" aria-live="polite">Disconnected</span>
-          <button id="settings-toggle" class="text-button" type="button" aria-expanded="false">
-            Settings
-          </button>
-        </div>
-        <p id="message" class="message">Connect while the TV is on and on the same network.</p>
-        <form id="connection-form" class="connection-form" hidden>
-          <label for="tv-host">TV IP address</label>
-          <div class="connect-row">
-            <input id="tv-host" name="tv-host" type="text" inputmode="url"
-                   autocomplete="url" spellcheck="false" value="192.168.254.101"
-                   aria-describedby="host-help">
-            <button class="primary-button" type="submit">Connect</button>
-          </div>
-          <small id="host-help">TV must be on. Approve the pairing prompt on the TV the first time.</small>
-        </form>
-      </section>
+  <div class="connect">
+    <button class="primary" id="connect">Connect to TV</button>
+    <p id="msg"></p>
+    <small>The TV must be on and on the same Wi-Fi. A web app can't turn the TV on, use the TV's own remote for that.</small>
+  </div>
 
-      <main id="remote-controls" class="remote-controls is-disabled" aria-label="Remote controls">
-        <section class="dpad" aria-label="Directional pad">
-          <button class="direction up" data-button="UP" type="button" aria-label="Up">▲</button>
-          <button class="direction left" data-button="LEFT" type="button" aria-label="Left">◀</button>
-          <button class="direction ok" data-button="ENTER" type="button" aria-label="OK">OK</button>
-          <button class="direction right" data-button="RIGHT" type="button" aria-label="Right">▶</button>
-          <button class="direction down" data-button="DOWN" type="button" aria-label="Down">▼</button>
-        </section>
-
-        <section class="button-row" aria-label="Navigation">
-          <button class="soft-button" data-button="BACK" type="button">Back</button>
-          <button class="soft-button" data-button="HOME" type="button">Home</button>
-        </section>
-
-        <section class="button-row app-shortcuts" aria-label="App shortcuts">
-          <button class="soft-button netflix" data-app="netflix" type="button">Netflix</button>
-          <button class="soft-button youtube" data-app="youtube.leanback.v4" type="button">YouTube</button>
-          <button class="soft-button disney" data-app="com.disney.disneyplus-prod" type="button">Disney+</button>
-        </section>
-
-        <section class="media-controls" aria-label="Volume and playback">
-          <div class="volume-control">
-            <button class="volume-button" data-button="VOLUMEUP" type="button" aria-label="Volume up">+</button>
-            <span>VOL</span>
-            <button class="volume-button" data-button="VOLUMEDOWN" type="button" aria-label="Volume down">−</button>
-          </div>
-          <div class="media-actions">
-            <button id="mute-button" class="soft-button" data-button="MUTE" type="button">Mute</button>
-            <button id="play-button" class="soft-button" data-button="PLAY_PAUSE" type="button">Play / Pause</button>
-          </div>
-        </section>
-
-        <p class="power-note">This PWA controls the TV while it is on. It cannot wake the TV from standby.</p>
-      </main>
-
-      <footer class="footer">
-        <button id="install-button" class="install-button" type="button" hidden>Install app</button>
-        <details class="install-help">
-          <summary>Install on phone</summary>
-          <p>Android: open Chrome's menu and choose Install app or Add to Home screen. iPhone: open in Safari, tap Share, then Add to Home Screen.</p>
-        </details>
-        <span>Works on your home network</span>
-      </footer>
+  <div class="controls">
+    <div class="dpad">
+      <button class="up" data-cmd="UP" data-rep>▲</button><button class="dn" data-cmd="DOWN" data-rep>▼</button>
+      <button class="lf" data-cmd="LEFT" data-rep>◀</button><button class="rt" data-cmd="RIGHT" data-rep>▶</button>
+      <button class="ok" data-cmd="OK">OK</button>
     </div>
-    <script src="./app.js" defer></script>
-  </body>
+    <div class="row"><button data-cmd="BACK">Back</button><button data-cmd="HOME">Home</button></div>
+    <div class="row apps">
+      <button data-app="netflix">Netflix</button><button data-app="youtube.leanback.v4">YouTube</button><button data-app="com.disney.disneyplus-prod">Disney+</button>
+    </div>
+    <div class="bottom">
+      <div class="rock"><button data-cmd="VOLUME_UP" data-rep>+</button><button data-cmd="VOLUME_DOWN" data-rep>−</button></div>
+      <div class="col"><button id="mute" data-cmd="MUTE">Mute</button><button id="play" data-cmd="PLAY_PAUSE">Play / Pause</button></div>
+    </div>
+  </div>
+</main>
+
+<dialog id="sheet">
+  <h2>TV setup</h2>
+  <input id="host" inputmode="decimal" placeholder="TV IP address, e.g. 192.168.254.101" autocomplete="off">
+  <ol>
+    <li><b>Trust the TV (once per phone):</b> <a id="trust" target="_blank" rel="noopener">open the TV page</a>, tap <i>Advanced</i> then <i>Proceed</i>. A blank or error page is normal.</li>
+    <li>Come back here and tap <b>Connect</b>. If Chrome asks to allow <i>local network access</i>, choose Allow.</li>
+    <li>The first time, press <b>Allow</b> on the TV screen.</li>
+  </ol>
+  <div class="row"><button id="forget">Forget pairing</button><button id="save" style="background:var(--a);border:0">Save</button></div>
+</dialog>
+
+<script src="tv.js"></script>
+<script>
+const $ = (s) => document.querySelector(s);
+const store = { get: (h) => localStorage.getItem("lgkey:" + h), set: (h, k) => localStorage.setItem("lgkey:" + h, k) };
+let host = localStorage.getItem("lghost") || "", tv = null, st = {};
+const LABEL = { connecting: "Connecting…", pairing: "Approve on your TV", disconnected: "Disconnected" };
+
+function setStatus(s) {
+  document.body.dataset.status = s;
+  $("#pillText").textContent = s === "connected" ? "LG TV · Connected" : LABEL[s];
+  if (s === "disconnected" && tv && !$("#msg").textContent) $("#msg").textContent = "Lost the connection. Is the TV on?";
+  if (s !== "connected") $("#info").textContent = "";
+}
+function applyState(p) {
+  st = { ...st, ...p };
+  $("#mute").classList.toggle("on", !!st.muted);
+  if ("playing" in st) $("#play").textContent = st.playing ? "Pause" : "Play";
+  const parts = [];
+  if (st.muted) parts.push("Muted"); else if (st.volume !== undefined) parts.push("Volume " + st.volume);
+  if (st.screen) parts.push(st.screen);
+  $("#info").textContent = parts.join("  ·  ");
+}
+function explain(e) {
+  if (e.message === "open failed")
+    return "Couldn't open a connection. Check the TV is on and on the same Wi-Fi, then open Settings and do step 1 (trust the TV) and allow local network access if Chrome asks.";
+  return e.message;
+}
+async function connect() {
+  if (!host) return openSheet();
+  if (tv) tv.close();
+  $("#msg").textContent = ""; st = {};
+  tv = new LGTV(host, store); tv.onstatus = setStatus; tv.onstate = applyState;
+  try { await tv.connect(); } catch (e) { setStatus("disconnected"); $("#msg").textContent = explain(e); }
+}
+function press(el) {
+  if (!tv || !tv.connected) return;
+  tv.send(el.dataset.cmd).catch(() => {});
+  if (navigator.vibrate) navigator.vibrate(el.dataset.cmd === "OK" ? 20 : 10);
+}
+document.querySelectorAll("[data-cmd]").forEach((el) => {
+  let t, iv; const stop = () => { clearTimeout(t); clearInterval(iv); };
+  el.addEventListener("pointerdown", (e) => {
+    e.preventDefault(); press(el);
+    if (el.hasAttribute("data-rep")) t = setTimeout(() => { iv = setInterval(() => press(el), 120); }, 400);
+  });
+  ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => el.addEventListener(ev, stop));
+});
+document.querySelectorAll("[data-app]").forEach((el) => el.addEventListener("click", () => {
+  if (tv && tv.connected) { tv.launch(el.dataset.app); if (navigator.vibrate) navigator.vibrate(10); }
+}));
+// power: hold to confirm
+(() => {
+  const b = $("#power"); let t;
+  b.addEventListener("pointerdown", (e) => {
+    e.preventDefault(); b.classList.add("holding");
+    t = setTimeout(() => {
+      b.classList.remove("holding");
+      if (tv && tv.connected) { tv.send("POWER").catch(() => {}); if (navigator.vibrate) navigator.vibrate(40); }
+      else { document.body.dataset.status = "disconnected"; $("#msg").textContent = "The TV is off. Turn it on with its own remote; a web app can't wake it."; }
+    }, 450);
+  });
+  ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => b.addEventListener(ev, () => { clearTimeout(t); b.classList.remove("holding"); }));
+})();
+// settings
+const sheet = $("#sheet");
+function openSheet() { $("#host").value = host; $("#trust").href = "https://" + (host || "TV-IP") + ":3001"; sheet.showModal(); }
+$("#gear").onclick = openSheet; $("#pill").onclick = openSheet; $("#connect").onclick = connect;
+$("#host").oninput = (e) => { $("#trust").href = "https://" + e.target.value.trim() + ":3001"; };
+$("#save").onclick = () => {
+  const h = $("#host").value.trim();
+  if (!/^[\w.-]+$/.test(h)) return alert("Enter the TV's IP address, like 192.168.254.101");
+  host = h; localStorage.setItem("lghost", h); sheet.close();
+};
+$("#forget").onclick = () => { if (host) localStorage.removeItem("lgkey:" + host); alert("Pairing forgotten. You'll be asked to Allow on the TV next time."); };
+sheet.addEventListener("click", (e) => { if (e.target === sheet) sheet.close(); });
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+if (host && store.get(host)) connect(); else setStatus("disconnected");
+</script>
+</body>
 </html>
