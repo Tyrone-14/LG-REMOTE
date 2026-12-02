@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.env
+*.env
+*.pem
+*.key
+tools/lg_client_keys.json
+**/lg_keys.json
+build/
+dist/

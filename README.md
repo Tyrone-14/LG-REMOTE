@@ -31,3 +31,7 @@ The app and TV must be reachable on the same home network. Public hosting only s
 ## Browser connection limitation
 
 The PWA connects directly to the TV's secure webOS WebSocket on port 3001. LG TVs use a self-signed certificate, and a browser may reject it. A PWA cannot disable certificate validation. If the browser rejects the TV connection even when the TV is on and the phone is on the same network, this browser-only setup cannot control that TV without a trusted certificate or a native/local bridge.
+
+## Source snapshot
+
+The `src` and `tools` folders are included as source reference only; GitHub Pages does not run the Python application. Environment-specific TV values are generic here, and local pairing credentials and virtual-environment files are intentionally excluded.
