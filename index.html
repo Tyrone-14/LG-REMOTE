@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0b0c0f">
+    <meta name="description" content="A phone-friendly remote for your LG webOS TV.">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" href="./icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./styles.css">
+    <title>LG Remote</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <h1>LG Remote</h1>
+          <p id="tv-name">Your LG webOS TV</p>
+        </div>
+        <button id="power-button" class="power-button" type="button" aria-label="Turn off TV" disabled>
+          <span aria-hidden="true">⏻</span>
+        </button>
+      </header>
+
+      <section class="connection-card" aria-label="TV connection">
+        <div class="connection-line">
+          <span id="status-dot" class="status-dot"></span>
+          <span id="connection-status" role="status" aria-live="polite">Disconnected</span>
+          <button id="settings-toggle" class="text-button" type="button" aria-expanded="false">
+            Settings
+          </button>
+        </div>
+        <p id="message" class="message">Connect while the TV is on and on the same network.</p>
+        <form id="connection-form" class="connection-form" hidden>
+          <label for="tv-host">TV IP address</label>
+          <div class="connect-row">
+            <input id="tv-host" name="tv-host" type="text" inputmode="url"
+                   autocomplete="url" spellcheck="false" value="192.168.254.101"
+                   aria-describedby="host-help">
+            <button class="primary-button" type="submit">Connect</button>
+          </div>
+          <small id="host-help">TV must be on. Approve the pairing prompt on the TV the first time.</small>
+        </form>
+      </section>
+
+      <main id="remote-controls" class="remote-controls is-disabled" aria-label="Remote controls">
+        <section class="dpad" aria-label="Directional pad">
+          <button class="direction up" data-button="UP" type="button" aria-label="Up">▲</button>
+          <button class="direction left" data-button="LEFT" type="button" aria-label="Left">◀</button>
+          <button class="direction ok" data-button="ENTER" type="button" aria-label="OK">OK</button>
+          <button class="direction right" data-button="RIGHT" type="button" aria-label="Right">▶</button>
+          <button class="direction down" data-button="DOWN" type="button" aria-label="Down">▼</button>
+        </section>
+
+        <section class="button-row" aria-label="Navigation">
+          <button class="soft-button" data-button="BACK" type="button">Back</button>
+          <button class="soft-button" data-button="HOME" type="button">Home</button>
+        </section>
+
+        <section class="button-row app-shortcuts" aria-label="App shortcuts">
+          <button class="soft-button netflix" data-app="netflix" type="button">Netflix</button>
+          <button class="soft-button youtube" data-app="youtube.leanback.v4" type="button">YouTube</button>
+          <button class="soft-button disney" data-app="com.disney.disneyplus-prod" type="button">Disney+</button>
+        </section>
+
+        <section class="media-controls" aria-label="Volume and playback">
+          <div class="volume-control">
+            <button class="volume-button" data-button="VOLUMEUP" type="button" aria-label="Volume up">+</button>
+            <span>VOL</span>
+            <button class="volume-button" data-button="VOLUMEDOWN" type="button" aria-label="Volume down">−</button>
+          </div>
+          <div class="media-actions">
+            <button id="mute-button" class="soft-button" data-button="MUTE" type="button">Mute</button>
+            <button id="play-button" class="soft-button" data-button="PLAY_PAUSE" type="button">Play / Pause</button>
+          </div>
+        </section>
+
+        <p class="power-note">This PWA controls the TV while it is on. It cannot wake the TV from standby.</p>
+      </main>
+
+      <footer class="footer">
+        <button id="install-button" class="install-button" type="button" hidden>Install app</button>
+        <details class="install-help">
+          <summary>Install on phone</summary>
+          <p>Android: open Chrome's menu and choose Install app or Add to Home screen. iPhone: open in Safari, tap Share, then Add to Home Screen.</p>
+        </details>
+        <span>Works on your home network</span>
+      </footer>
+    </div>
+    <script src="./app.js" defer></script>
+  </body>
+</html>
